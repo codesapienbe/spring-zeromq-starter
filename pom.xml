@@ -25,44 +25,34 @@
     <modules>
         <module>zeromq-core</module>
         <module>zeromq-autoconfigure</module>
-        <module>zeromq-annotations</module>
-        <module>zeromq-compute</module>
-        <module>zeromq-examples</module>
         <module>zeromq-spring-boot-starter</module>
-        <module>zeromq-docs</module>
     </modules>
 
     <properties>
-        <java.version>25</java.version>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
+        <java.version>21</java.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        
+
         <!-- Spring Boot -->
         <spring.boot.version>3.3.0</spring.boot.version>
-        
+
         <!-- ZeroMQ -->
         <jeromq.version>0.6.0</jeromq.version>
-        
+
         <!-- Jackson -->
         <jackson.version>2.17.1</jackson.version>
-        
+
         <!-- Testing -->
         <junit.version>5.10.2</junit.version>
         <mockito.version>5.11.0</mockito.version>
-        
+        <testcontainers.version>1.19.8</testcontainers.version>
+        <awaitility.version>4.2.1</awaitility.version>
+
         <!-- Code Quality -->
         <spotless.version>2.43.0</spotless.version>
-        
-        <!-- GPU Computing -->
-        <jcuda.version>12.0.0</jcuda.version>
-        <jocl.version>2.0.4</jocl.version>
-        
-        <!-- ML Frameworks -->
-        <tensorflow.version>0.5.0</tensorflow.version>
-        <onnx.version>1.17.0</onnx.version>
-        
+
         <!-- Monitoring -->
         <micrometer.version>1.13.0</micrometer.version>
     </properties>
@@ -92,33 +82,18 @@
                 <version>${jackson.version}</version>
             </dependency>
 
-            <!-- GPU Computing -->
+            <!-- Testing -->
             <dependency>
-                <groupId>org.jcuda</groupId>
-                <artifactId>jcuda</artifactId>
-                <version>${jcuda.version}</version>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>org.jcuda</groupId>
-                <artifactId>jcublas</artifactId>
-                <version>${jcuda.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.jocl</groupId>
-                <artifactId>jocl</artifactId>
-                <version>${jocl.version}</version>
-            </dependency>
-
-            <!-- ML Frameworks -->
-            <dependency>
-                <groupId>org.tensorflow</groupId>
-                <artifactId>tensorflow-core-platform</artifactId>
-                <version>${tensorflow.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.microsoft.onnxruntime</groupId>
-                <artifactId>onnxruntime</artifactId>
-                <version>${onnx.version}</version>
+                <groupId>org.awaitility</groupId>
+                <artifactId>awaitility</artifactId>
+                <version>${awaitility.version}</version>
             </dependency>
 
             <!-- Monitoring -->
@@ -164,11 +139,7 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.13.0</version>
                     <configuration>
-                        <release>25</release>
-                        <compilerArgs>
-                            <arg>--enable-preview</arg>
-                            <arg>--add-modules=jdk.incubator.vector</arg>
-                        </compilerArgs>
+                        <release>21</release>
                     </configuration>
                 </plugin>
 
@@ -178,7 +149,7 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.2.5</version>
                     <configuration>
-                        <argLine>--enable-preview --add-modules=jdk.incubator.vector</argLine>
+                        <argLine>-Xmx2g</argLine>
                     </configuration>
                 </plugin>
 
@@ -220,11 +191,9 @@
                     <artifactId>maven-javadoc-plugin</artifactId>
                     <version>3.6.3</version>
                     <configuration>
-                        <source>25</source>
+                        <source>21</source>
                         <failOnError>false</failOnError>
                         <additionalJOptions>
-                            <additionalJOption>--enable-preview</additionalJOption>
-                            <additionalJOption>--add-modules=jdk.incubator.vector</additionalJOption>
                             <additionalJOption>-Xdoclint:none</additionalJOption>
                         </additionalJOptions>
                     </configuration>
@@ -258,41 +227,6 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <profile>
-            <id>gpu</id>
-            <activation>
-                <property>
-                    <name>gpu</name>
-                </property>
-            </activation>
-            <properties>
-                <gpu.enabled>true</gpu.enabled>
-            </properties>
-        </profile>
-
-        <profile>
-            <id>benchmarks</id>
-            <activation>
-                <property>
-                    <name>benchmarks</name>
-                </property>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>org.openjdk.jmh</groupId>
-                    <artifactId>jmh-core</artifactId>
-                    <version>1.37</version>
-                </dependency>
-                <dependency>
-                    <groupId>org.openjdk.jmh</groupId>
-                    <artifactId>jmh-generator-annprocess</artifactId>
-                    <version>1.37</version>
-                </dependency>
-            </dependencies>
-        </profile>
-    </profiles>
 
     <repositories>
         <repository>
